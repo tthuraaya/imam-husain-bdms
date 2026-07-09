@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register - Imam Husain Campaign</title>
+    <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+
+    <header>
+        <div class="brand-container">
+            <img src="./assets/campaign_logo.jpg" alt="Campaign Logo" class="logo-img">
+            <span class="logo-text" data-i18n="logo_text">Imam Husain Campaign for Blood Donation</span>
+        </div>
+        
+        <div class="lang-dropdown">
+            <button class="lang-btn" id="current-lang">English 🌐</button>
+            <div class="lang-content" id="lang-options">
+                <a href="#" data-lang="en">English</a>
+                <a href="#" data-lang="ar">العربية</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="container form-container">
+        <div class="form-card">
+            <h1 data-i18n="reg_title" class="form-title">Donor Registration</h1>
+            <p data-i18n="reg_subtitle" class="form-subtitle">Create your account and submit your initial history screening</p>
+            
+            <form id="registrationForm">
+                <div class="form-grid">
+                    <div class="input-group">
+                        <label data-i18n="lbl_name">Full Name</label>
+                        <input type="text" id="fullName" required placeholder="John Doe">
+                    </div>
+                    <div class="input-group">
+                        <label data-i18n="lbl_email">Email Address</label>
+                        <input type="email" id="email" required placeholder="name@example.com">
+                    </div>
+                </div>
+
+                <div class="form-grid">
+                    <div class="input-group">
+                        <label data-i18n="lbl_password">Password</label>
+                        <input type="password" id="password" required>
+                    </div>
+                    <div class="input-group">
+                        <label data-i18n="lbl_phone">Contact Number</label>
+                        <input type="tel" id="phone" required placeholder="3344XXXX">
+                    </div>
+                </div>
+
+                <div class="form-grid">
+                    <div class="input-group">
+                        <label data-i18n="lbl_dob">Date of Birth</label>
+                        <input type="date" id="dob" required>
+                    </div>
+                    <div class="input-group">
+                        <label data-i18n="lbl_gender">Gender</label>
+                        <select id="gender" required>
+                            <option value="" disabled selected data-i18n="opt_select">Select gender</option>
+                            <option value="male" data-i18n="opt_male">Male</option>
+                            <option value="female" data-i18n="opt_female">Female</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-grid">
+                    <div class="input-group">
+                        <label data-i18n="lbl_cpr">CPR / National ID Number</label>
+                        <input type="text" id="cpr" placeholder="e.g. 950501123" data-i18n="lbl_cpr_placeholder">
+                    </div>
+                </div>
+
+                <div id="femaleFields" class="conditional-section hidden">
+                    <div class="input-group">
+                        <label class="highlight-label" data-i18n="lbl_period_date">Date of your Last Menstrual Period (LMP)</label>
+                        <input type="date" id="periodDate">
+                        <small class="field-note" data-i18n="period_note">For compliance safety monitoring; donation requires separation intervals.</small>
+                    </div>
+                </div>
+
+                <div class="history-divider">
+                    <h3 data-i18n="reg_history_header">Initial History History</h3>
+                </div>
+
+                <div class="form-grid">
+                    <div class="input-group">
+                        <label data-i18n="lbl_bloodtype">Blood Type (If known)</label>
+                        <select id="bloodType">
+                            <option value="unknown" data-i18n="opt_unknown">Unknown / Not Checked</option>
+                            <option value="A+">A+</option>
+                            <option value="A-">A-</option>
+                            <option value="B+">B+</option>
+                            <option value="B-">B-</option>
+                            <option value="AB+">AB+</option>
+                            <option value="AB-">AB-</option>
+                            <option value="O+">O+</option>
+                            <option value="O-">O-</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label data-i18n="lbl_past_donations">Number of Past Donations</label>
+                        <input type="number" id="pastDonations" min="0" value="0">
+                    </div>
+                </div>
+
+                <button type="submit" class="submit-btn" id="registerSubmitBtn" data-i18n="btn_register">Complete Registration</button>
+                <div id="registerErrorBanner" class="form-error-banner hidden-view" style="margin-top:16px;"></div>
+                <div id="registerSuccessBanner" class="form-success-banner hidden-view" style="margin-top:16px;"></div>
+            </form>
+        </div>
+    </main>
+
+    <style>.hidden-view { display: none !important; }</style>
+    <script src="lang.js"></script>
+    <script src="auth.js"></script>
+    <script>
+        const genderSelect = document.getElementById('gender');
+        const femaleFields = document.getElementById('femaleFields');
+        const periodInput = document.getElementById('periodDate');
+        const registrationForm = document.getElementById('registrationForm');
+
+        // Toggle visibility of the period date field based on gender selection
+        genderSelect.addEventListener('change', function() {
+            if (this.value === 'female') {
+                femaleFields.classList.remove('hidden');
+                periodInput.setAttribute('required', 'true');
+            } else {
+                femaleFields.classList.add('hidden');
+                periodInput.removeAttribute('required');
+                periodInput.value = ''; 
+                removeErrorMessage();
+            }
+        });
+
+        // Helper function to inject error message text dynamically
+        function showErrorMessage(langKey) {
+            removeErrorMessage(); // Clear existing errors
+            const errorDiv = document.createElement('div');
+            errorDiv.id = 'medicalError';
+            errorDiv.className = 'error-banner';
+            errorDiv.setAttribute('data-i18n', langKey);
+            
+            // Fetch correct language translation immediately
+            const currentLang = localStorage.getItem('preferredLang') || 'en';
+            errorDiv.textContent = translations[currentLang][langKey];
+            
+            femaleFields.appendChild(errorDiv);
+        }
+
+        function removeErrorMessage() {
+            const existingError = document.getElementById('medicalError');
+            if (existingError) existingError.remove();
+        }
+
+        // Validate Period Window on Form Submission
+        registrationForm.addEventListener('submit', async function(event) {
+            event.preventDefault(); // Always intercept -- we submit via fetch below.
+
+            if (genderSelect.value === 'female' && periodInput.value) {
+                const selectedLmpDate = new Date(periodInput.value);
+                const today = new Date();
+                
+                // Clear hours, minutes, seconds for an exact calendar day comparison
+                today.setHours(0, 0, 0, 0);
+                selectedLmpDate.setHours(0, 0, 0, 0);
+
+                // Calculate difference in days (positive value means date is in the past)
+                const timeDiff = today.getTime() - selectedLmpDate.getTime();
+                const daysDifference = Math.floor(timeDiff / (1000 * 60 * 60 * 24));
+
+                // 1 WEEK BEFORE OR AFTER CYCLE PROTOCOL VALIDATION:
+                // Unsafe window: 7 days in the past (during/right after) OR 21-28 days ago (next cycle starting in less than 7 days)
+                if (daysDifference >= -7 && daysDifference <= 7) {
+                    showErrorMessage('err_period_unsafe');
+                    periodInput.scrollIntoView({ behavior: 'smooth' });
+                    return false;
+                } else if (daysDifference >= 21 && daysDifference <= 28) {
+                    showErrorMessage('err_period_approaching');
+                    periodInput.scrollIntoView({ behavior: 'smooth' });
+                    return false;
+                }
+            }
+            removeErrorMessage();
+            await submitRegistration();
+        });
+
+        async function submitRegistration() {
+            const errorBanner = document.getElementById('registerErrorBanner');
+            const successBanner = document.getElementById('registerSuccessBanner');
+            const submitBtn = document.getElementById('registerSubmitBtn');
+            errorBanner.classList.add('hidden-view');
+            successBanner.classList.add('hidden-view');
+
+            const payload = {
+                name: document.getElementById('fullName').value.trim(),
+                email: document.getElementById('email').value.trim(),
+                password: document.getElementById('password').value,
+                phone: document.getElementById('phone').value.trim(),
+                dob: document.getElementById('dob').value,
+                gender: document.getElementById('gender').value,
+                cpr: document.getElementById('cpr').value.trim() || null,
+                blood_type: document.getElementById('bloodType').value,
+                past_donations: parseInt(document.getElementById('pastDonations').value) || 0,
+                period_date: genderSelect.value === 'female' ? (periodInput.value || null) : null
+            };
+
+            submitBtn.disabled = true;
+            const originalText = submitBtn.textContent;
+            submitBtn.textContent = '...';
+
+            try {
+                const response = await fetch(`${API_BASE}/api/auth/register`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const data = await response.json();
+
+                if (!response.ok) {
+                    errorBanner.textContent = data.detail || 'Registration failed. Please review your details and try again.';
+                    errorBanner.classList.remove('hidden-view');
+                    errorBanner.scrollIntoView({ behavior: 'smooth' });
+                    return;
+                }
+
+                bdmsSaveSession(data.token, data.role, data.name);
+                const currentLang = localStorage.getItem('preferredLang') || 'en';
+                const successText = currentLang === 'ar'
+                    ? `تم التسجيل بنجاح! رقم دورك هو #${data.queue_number}. جارٍ تحويلك...`
+                    : `Registration successful! Your queue ticket is #${data.queue_number}. Redirecting...`;
+                successBanner.textContent = successText;
+                successBanner.classList.remove('hidden-view');
+                successBanner.scrollIntoView({ behavior: 'smooth' });
+
+                setTimeout(() => { window.location.href = './donor.html'; }, 1800);
+            } catch (e) {
+                errorBanner.textContent = '🔌 Connection error: could not reach the server. Is the API running?';
+                errorBanner.classList.remove('hidden-view');
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = originalText;
+            }
+        }
+    </script>
+</body>
+</html>

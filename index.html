@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Imam Husain Campaign for Blood Donation</title>
+    <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+
+    <header>
+        <div class="brand-container">
+            <img src="./assets/campaign_logo.jpg" alt="Campaign Logo" class="logo-img">
+            <span class="logo-text" data-i18n="logo_text">Imam Husain Campaign for Blood Donation</span>
+        </div>
+        
+        <div class="lang-dropdown">
+            <button class="lang-btn" id="current-lang">English 🌐</button>
+            <div class="lang-content" id="lang-options">
+                <a href="#" data-lang="en">English</a>
+                <a href="#" data-lang="ar">العربية</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+
+        <div class="hero-section">
+            <h1 data-i18n="hero_title">Give Blood, Give Life</h1>
+            <p data-i18n="hero_desc">Register in seconds, get an AI-powered estimate of your wait time, and track your donation journey live — from registration to recovery.</p>
+            <div class="hero-cta-group">
+                <a href="./register.html" class="hero-btn hero-btn-primary" data-i18n="hero_cta_register">Register to Donate</a>
+                <a href="./donor.html" class="hero-btn hero-btn-secondary" data-i18n="hero_cta_track">Track My Ticket</a>
+                <a href="./login.html" class="hero-btn hero-btn-secondary" data-i18n="hero_cta_login">Staff Login</a>
+            </div>
+        </div>
+
+        <div class="feature-grid">
+            <div class="feature-card">
+                <div class="feature-icon">🤖</div>
+                <h3 data-i18n="feature1_title">AI Wait-Time Predictions</h3>
+                <p data-i18n="feature1_desc">Our system learns from real event data to estimate exactly how long each stage will take.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">📡</div>
+                <h3 data-i18n="feature2_title">Live Queue Tracking</h3>
+                <p data-i18n="feature2_desc">Follow your progress in real time, from registration through recovery, on any device.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">🔐</div>
+                <h3 data-i18n="feature3_title">Secure & Role-Based</h3>
+                <p data-i18n="feature3_desc">Donor, doctor, and volunteer accounts each see only what they need, protected by secure login.</p>
+            </div>
+        </div>
+
+        <div class="dashboard-grid">
+            <div class="card timeline-card" style="grid-column: 1 / -1;">
+                <h3 data-i18n="live_status_label">How the Donation Journey Works</h3>
+                <div class="timeline">
+                    <div class="step completed">
+                        <div class="node">1</div>
+                        <span data-i18n="step_reg">Registration</span>
+                    </div>
+                    <div class="step">
+                        <div class="node">2</div>
+                        <span data-i18n="step_screen">Medical Screening</span>
+                    </div>
+                    <div class="step">
+                        <div class="node">3</div>
+                        <span data-i18n="step_donation">Blood Donation</span>
+                    </div>
+                    <div class="step">
+                        <div class="node">4</div>
+                        <span data-i18n="step_recovery">Recovery Zone</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <script src="lang.js"></script>
+    <script src="auth.js"></script>
+</body>
+</html>

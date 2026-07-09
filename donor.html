@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Donor Portal - Imam Husain Campaign</title>
+    <link rel="stylesheet" href="./style.css">
+    <style>
+        .hidden-view { display: none !important; }
+
+        /* Dynamic Progress Track Stepper Layout */
+        .progress-stepper {
+            display: flex;
+            justify-content: space-between;
+            position: relative;
+            margin: 40px 0;
+            padding: 0 10px;
+        }
+        .progress-stepper::before {
+            content: '';
+            position: absolute;
+            top: 25px;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background-color: #e2e8f0;
+            z-index: 1;
+        }
+        .step-node {
+            position: relative;
+            z-index: 2;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            flex: 1;
+            text-align: center;
+        }
+        .step-icon {
+            width: 54px;
+            height: 54px;
+            border-radius: 50%;
+            background-color: #edf2f7;
+            border: 3px solid #e2e8f0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            font-weight: bold;
+            color: #a0aec0;
+            transition: all 0.4s ease;
+        }
+        .step-label {
+            margin-top: 12px;
+            font-size: 14px;
+            font-weight: 600;
+            color: #718096;
+            transition: all 0.3s ease;
+        }
+
+        /* Active, Completed, and Deferred Component States */
+        .step-node.active .step-icon {
+            background-color: #fff;
+            border-color: #b01a1a;
+            color: #b01a1a;
+            transform: scale(1.15);
+            box-shadow: 0 0 15px rgba(176, 26, 26, 0.25);
+        }
+        .step-node.active .step-label {
+            color: #b01a1a;
+            font-weight: bold;
+        }
+        .step-node.completed .step-icon {
+            background-color: #28a745;
+            border-color: #28a745;
+            color: white;
+        }
+        .step-node.completed .step-label {
+            color: #28a745;
+        }
+
+        /* High Visibility Countdown Matrix Block */
+        .wait-time-panel {
+            background: linear-gradient(135deg, #fff5f5 0%, #fff 100%);
+            border: 2px dashed #feb2b2;
+            border-radius: 8px;
+            padding: 20px;
+            text-align: center;
+            margin-top: 30px;
+        }
+        .wait-time-panel h2 {
+            font-size: 48px;
+            color: #c53030;
+            margin: 10px 0 0 0;
+            font-weight: 800;
+        }
+        
+        .deferred-alert-box {
+            background-color: #fff5f5;
+            border: 2px solid #e53e3e;
+            color: #c53030;
+            border-radius: 8px;
+            padding: 20px;
+            text-align: center;
+            font-weight: bold;
+            margin-top: 20px;
+        }
+
+        .search-flex {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+        }
+
+        /* ARABIC COMPLIANT RTL LAYOUTS */
+        html[dir="rtl"] .search-flex {
+            flex-direction: row; 
+        }
+        html[dir="rtl"] .panel-header-badge {
+            text-align: right;
+        }
+        html[dir="rtl"] #ticket-entry-card p, 
+        html[dir="rtl"] #ticket-entry-card h2 {
+            text-align: center;
+        }
+        html[dir="rtl"] #donorTicketNoInput {
+            text-align: right; 
+        }
+
+        .wait-time-panel .ai-badge { margin-top: 10px; }
+        .history-card { margin-top: 24px; }
+        .history-card table { width: 100%; border-collapse: collapse; }
+        .history-card th, .history-card td { padding: 10px 12px; text-align: left; border-bottom: 1px solid #edf2f7; font-size: 0.9rem; }
+        html[dir="rtl"] .history-card th, html[dir="rtl"] .history-card td { text-align: right; }
+        .status-pill { display: inline-block; padding: 3px 10px; border-radius: 12px; font-size: 0.78rem; font-weight: 700; background: #f0fff4; color: #276749; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="brand-container">
+            <img src="./assets/campaign_logo.jpg" alt="Campaign Logo" class="logo-img">
+            <span class="logo-text" data-i18n="logo_text">Imam Husain Campaign for Blood Donation</span>
+        </div>
+        <div class="lang-dropdown">
+            <button class="lang-btn" id="current-lang">English 🌐</button>
+            <div class="lang-content" id="lang-options">
+                <a href="#" data-lang="en">English</a>
+                <a href="#" data-lang="ar">العربية</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="container portal-container" style="max-width: 800px; margin: 0 auto; padding: 20px;">
+        
+        <div id="ticket-entry-card" class="admin-card font-margin">
+            <h2 style="color: #b01a1a; margin-bottom: 10px;" data-i18n="login_title">Track Ticket Progress</h2>
+            <p style="margin-bottom: 20px;" data-i18n="login_subtitle">Please enter the personal Queue Ticket Number handed to you by reception.</p>
+            <div class="search-flex" style="margin-top: 15px;">
+                <input type="number" id="donorTicketNoInput" placeholder="e.g. 105" required style="flex: 1; max-width: 400px; padding: 12px; border-radius: 6px; border: 1px solid #cbd5e0; font-size: 16px;">
+                <button class="action-btn" style="background-color: #b01a1a; white-space: nowrap; padding: 12px 24px; font-size: 16px; border-radius: 6px;" data-i18n="btn_login" onclick="initializeDonorTracking()">Track Live Status</button>
+            </div>
+        </div>
+
+        <div id="donor-tracking-dashboard" class="hidden-view">
+            <div class="panel-header-badge font-margin" style="display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                    <h1 id="welcomeDonorName" data-i18n="donor_welcome">Hello, Donor!</h1>
+                    <p data-i18n="donor_subtitle">Track your live progress and estimated waiting times below.</p>
+                </div>
+                <span class="role-badge volunteer-badge" style="font-size: 20px; padding: 10px 20px;" id="displayQueueNo">#000</span>
+            </div>
+
+            <div class="admin-card font-margin">
+                <div class="progress-stepper">
+                    <div class="step-node" id="step-Registration">
+                        <div class="step-icon">1</div>
+                        <div class="step-label" data-i18n="step_reg">Registration</div>
+                    </div>
+                    <div class="step-node" id="step-Medical Screening">
+                        <div class="step-icon">2</div>
+                        <div class="step-label" data-i18n="step_screen">Medical Screening</div>
+                    </div>
+                    <div class="step-node" id="step-Blood Donation">
+                        <div class="step-icon">3</div>
+                        <div class="step-label" data-i18n="step_donation">Blood Donation</div>
+                    </div>
+                    <div class="step-node" id="step-Recovery Zone">
+                        <div class="step-icon">4</div>
+                        <div class="step-label" data-i18n="step_recovery">Recovery Zone</div>
+                    </div>
+                </div>
+
+                <div id="normal-queue-metrics">
+                    <div class="wait-time-panel">
+                        <span data-i18n="est_wait_label" style="font-weight: 600; color: #4a5568; text-transform: uppercase;">Estimated Waiting Time</span>
+                        <h2><span id="liveWaitTimeMinutes">0</span> <span style="font-size: 20px; font-weight: normal;" data-i18n="minutes">minutes</span></h2>
+                        <div class="ai-badge" id="aiConfidenceBadge">🤖 <span data-i18n="ai_estimate_label">AI Estimate</span></div>
+                    </div>
+                </div>
+
+                <div id="deferred-alert-container" class="deferred-alert-box hidden-view">
+                    <p>🛑 Notice: Your queue card status is marked as Deferred. Please consult the clinical screening desk for details.</p>
+                </div>
+            </div>
+
+            <div id="donor-history-card" class="admin-card font-margin history-card hidden-view">
+                <h2 style="color: #b01a1a; margin-bottom: 14px;" data-i18n="history_title">Your Donation History</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th data-i18n="th_date">Date</th>
+                            <th data-i18n="th_location">Location</th>
+                            <th data-i18n="th_status">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="donorHistoryBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+    </main>
+
+    <script src="lang.js"></script>
+    <script src="auth.js"></script>
+
+    <script>
+        let trackingTicketNumber = null;
+        let pollingInterval = null;
+
+        async function initializeDonorTracking() {
+            const inputVal = document.getElementById('donorTicketNoInput').value;
+            if (!inputVal) {
+                alert("Please insert a valid queue ticket identifier.");
+                return;
+            }
+            await beginTracking(parseInt(inputVal));
+        }
+
+        async function beginTracking(targetTicket) {
+            const success = await fetchDonorLiveStatus(targetTicket);
+            if (success) {
+                trackingTicketNumber = targetTicket;
+                document.getElementById('ticket-entry-card').classList.add('hidden-view');
+                document.getElementById('donor-tracking-dashboard').classList.remove('hidden-view');
+
+                if (pollingInterval) clearInterval(pollingInterval);
+                pollingInterval = setInterval(() => { fetchDonorLiveStatus(trackingTicketNumber); }, 4000);
+
+                if (bdmsIsLoggedIn() && bdmsGetRole() === 'donor') {
+                    loadDonorHistory();
+                }
+            }
+        }
+
+        async function fetchDonorLiveStatus(ticketNum) {
+            if (!ticketNum) return false;
+
+            try {
+                const response = await fetch(`${API_BASE}/api/donor/track/${ticketNum}`);
+                if (!response.ok) {
+                    alert("❌ Ticket number not found or inactive on the volunteer queue.");
+                    return false;
+                }
+
+                const data = await response.json();
+
+                const queueNo = data.queuenumber || ticketNum;
+                const donorName = data.donorname || "Donor";
+                const waitTime = data.estimatedwaittime !== undefined ? data.estimatedwaittime : 0;
+                const checkpoint = data.currentcheckpoint || "Registration";
+                const qStatus = data.queuestatus || "Waiting";
+
+                document.getElementById('displayQueueNo').textContent = `#${queueNo}`;
+                document.getElementById('welcomeDonorName').textContent = donorName;
+                document.getElementById('liveWaitTimeMinutes').textContent = waitTime;
+
+                updateVisualStepper(checkpoint, qStatus);
+                refreshAiBadge(ticketNum, qStatus);
+                return true;
+
+            } catch (e) {
+                console.error("Donor tracking extraction failure:", e);
+                alert("🔌 Connection Error: Unstable link to back-office API registry.");
+
+                if (trackingTicketNumber) {
+                    trackingTicketNumber = null;
+                    if (pollingInterval) clearInterval(pollingInterval);
+                    document.getElementById('ticket-entry-card').classList.remove('hidden-view');
+                    document.getElementById('donor-tracking-dashboard').classList.add('hidden-view');
+                }
+                return false;
+            }
+        }
+
+        async function refreshAiBadge(ticketNum, qStatus) {
+            const badge = document.getElementById('aiConfidenceBadge');
+            if (!badge) return;
+            if (qStatus === 'Completed' || qStatus === 'Deferred' || qStatus === 'Rejected') {
+                badge.style.display = 'none';
+                return;
+            }
+            try {
+                const resp = await fetch(`${API_BASE}/api/ai/estimate/${ticketNum}`);
+                if (!resp.ok) return;
+                const data = await resp.json();
+                badge.style.display = 'inline-flex';
+                badge.innerHTML = `🤖 AI confidence: ${data.model_confidence || 'n/a'}`;
+            } catch (e) { /* non-critical */ }
+        }
+
+        function updateVisualStepper(currentCheckpoint, queueStatus) {
+            const stagesOrder = ['Registration', 'Medical Screening', 'Blood Donation', 'Recovery Zone'];
+            const currentIndex = stagesOrder.indexOf(currentCheckpoint);
+
+            const normalMetrics = document.getElementById('normal-queue-metrics');
+            const deferredAlert = document.getElementById('deferred-alert-container');
+
+            if (queueStatus === 'Deferred' || queueStatus === 'Rejected') {
+                normalMetrics.classList.add('hidden-view');
+                deferredAlert.classList.remove('hidden-view');
+
+                stagesOrder.forEach(stage => {
+                    const node = document.getElementById(`step-${stage}`);
+                    if (node) node.className = 'step-node';
+                });
+                return;
+            }
+
+            normalMetrics.classList.remove('hidden-view');
+            deferredAlert.classList.add('hidden-view');
+
+            stagesOrder.forEach((stage, idx) => {
+                const targetNode = document.getElementById(`step-${stage}`);
+                if (!targetNode) return;
+
+                if (idx < currentIndex) {
+                    targetNode.className = 'step-node completed';
+                } else if (idx === currentIndex) {
+                    if (queueStatus === 'Completed') {
+                        targetNode.className = 'step-node completed';
+                        if (pollingInterval) clearInterval(pollingInterval);
+                        if (bdmsIsLoggedIn()) loadDonorHistory();
+                    } else {
+                        targetNode.className = 'step-node active';
+                    }
+                } else {
+                    targetNode.className = 'step-node';
+                }
+            });
+        }
+
+        async function loadDonorHistory() {
+            if (!bdmsIsLoggedIn() || bdmsGetRole() !== 'donor') return;
+            try {
+                const resp = await bdmsAuthFetch(`${API_BASE}/api/donor/history`);
+                if (!resp.ok) return;
+                const rows = await resp.json();
+                const tbody = document.getElementById('donorHistoryBody');
+                const card = document.getElementById('donor-history-card');
+                tbody.innerHTML = '';
+                if (!rows.length) {
+                    card.classList.add('hidden-view');
+                    return;
+                }
+                card.classList.remove('hidden-view');
+                rows.forEach(row => {
+                    const tr = document.createElement('tr');
+                    const date = new Date(row.donationtime).toLocaleDateString();
+                    tr.innerHTML = `<td>${date}</td><td>${row.location}</td><td><span class="status-pill">${row.donationstatus}</span></td>`;
+                    tbody.appendChild(tr);
+                });
+            } catch (e) { /* non-critical */ }
+        }
+
+        // On load: if a donor is logged in, auto-fetch and track their active ticket.
+        document.addEventListener('DOMContentLoaded', async () => {
+            if (bdmsIsLoggedIn() && bdmsGetRole() === 'donor') {
+                try {
+                    const resp = await bdmsAuthFetch(`${API_BASE}/api/donor/my-ticket`);
+                    if (resp.ok) {
+                        const data = await resp.json();
+                        await beginTracking(data.queue_number);
+                        return;
+                    }
+                } catch (e) { /* fall through to manual entry */ }
+                // No active ticket (already donated or none yet) -- still show history if any.
+                loadDonorHistory();
+            }
+        });
+    </script>
+</body>
+</html>
